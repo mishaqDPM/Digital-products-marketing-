@@ -181,16 +181,32 @@ if (menuToggle && navLinks) {
 
 }
 
+
 // Contact & Index Form Submit
+
+const WEB3FORMS_ACCESS_KEY = "YOUR_OLD_ACCESS_KEY";
 
 document.querySelectorAll(".leadForm").forEach(form => {
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data = Object.fromEntries(
+      new FormData(form).entries()
+    );
+
+    const submitButton = form.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) {
+      submitButton.disabled = true;
+    }
 
     try {
+
+      // STEP 1: Save lead in Cloudflare D1
+
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
@@ -201,17 +217,86 @@ document.querySelectorAll(".leadForm").forEach(form => {
 
       const result = await response.json();
 
-      if (result.success) {
-        alert("✅ Thank you! Your request has been submitted successfully.");
-        form.reset();
-      } else {
-        alert("❌ " + (result.error || "Submission failed."));
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Lead submission failed."
+        );
       }
 
+      // STEP 2: Send email through Web3Forms
+
+      let emailSent = false;
+
+      try {
+
+        const emailResponse = await fetch(
+          "https://api.web3forms.com/submit",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: "New Lead Received - Digital Products Marketing",
+              from_name: "Digital Products Marketing",
+              ...data
+            })
+          }
+        );
+
+        const emailResult = await emailResponse.json();
+
+        emailSent =
+          emailResponse.ok &&
+          emailResult.success === true;
+
+        if (!emailSent) {
+          console.error(
+            "Web3Forms Error:",
+            emailResult
+          );
+        }
+
+      } catch (emailError) {
+        console.error(
+          "Email Notification Error:",
+          emailError
+        );
+      }
+
+      // STEP 3: Show submission status
+
+      if (emailSent) {
+
+        alert(
+          "✅ Thank you! Your request has been submitted successfully. Email notification sent."
+        );
+
+      } else {
+
+        alert(
+          "✅ Your lead has been saved successfully in our database.\n⚠️ Email notification failed."
+        );
+
+      }
+
+      form.reset();
+
     } catch (error) {
-      alert("❌ Network error. Please try again.");
+
+      alert("❌ " + error.message);
       console.error(error);
+
+    } finally {
+
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+
     }
+
   });
 
 });
