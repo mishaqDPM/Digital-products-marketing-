@@ -184,7 +184,7 @@ if (menuToggle && navLinks) {
 
 // Contact & Index Form Submit
 
-const WEB3FORMS_ACCESS_KEY = "YOUR_OLD_ACCESS_KEY";
+const WEB3FORMS_ACCESS_KEY = "e1cb087c-1bf0-43d7-9d7c-81dbfe2e3ac5";
 
 document.querySelectorAll(".leadForm").forEach(form => {
 
