@@ -91,7 +91,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Lead forms -> existing Cloudflare endpoint
+  // Lead forms -> Cloudflare D1 + Web3Forms
+  const WEB3FORMS_ACCESS_KEY = "YOUR_NEW_WEB3FORMS_ACCESS_KEY";
+
   document.querySelectorAll(".leadForm").forEach(form => {
     form.addEventListener("submit", async e => {
       e.preventDefault();
@@ -104,12 +106,14 @@ document.addEventListener("DOMContentLoaded", () => {
         status.textContent = "Submitting your request…";
         status.className = "form-status";
       }
+
       if (submit) {
         submit.disabled = true;
         submit.style.opacity = ".7";
       }
 
       try {
+        // STEP 1: Save lead in Cloudflare D1
         const response = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -119,20 +123,64 @@ document.addEventListener("DOMContentLoaded", () => {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.error || "Submission failed.");
+          throw new Error(result.error || "Database submission failed.");
         }
 
-        if (status) {
-          status.textContent = "✓ Thanks! Your request has been submitted successfully.";
-          status.className = "form-status success";
+        // STEP 2: Send email through Web3Forms
+        let emailSent = false;
+
+        try {
+          const emailResponse = await fetch(
+            "https://api.web3forms.com/submit",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+              },
+              body: JSON.stringify({
+                access_key: WEB3FORMS_ACCESS_KEY,
+                subject: "New Growth Plan Request - Digital Products Marketing",
+                from_name: "Digital Products Marketing",
+                ...data
+              })
+            }
+          );
+
+          const emailResult = await emailResponse.json();
+
+          emailSent =
+            emailResponse.ok &&
+            emailResult.success === true;
+
+          console.log("Web3Forms response:", emailResult);
+
+        } catch (emailError) {
+          console.error("Web3Forms error:", emailError);
         }
-        form.reset();
-      } catch (error) {
-        console.error(error);
+
+        // STEP 3: Show result
         if (status) {
-          status.textContent = "Something went wrong. Please try again or contact us on WhatsApp.";
+          status.textContent = emailSent
+            ? "✓ Request submitted successfully! Email notification accepted."
+            : "✓ Your request is saved. Email notification could not be confirmed.";
+
+          status.className = emailSent
+            ? "form-status success"
+            : "form-status error";
+        }
+
+        form.reset();
+
+      } catch (error) {
+        console.error("Form error:", error);
+
+        if (status) {
+          status.textContent =
+            "Something went wrong. Please try again or contact us on WhatsApp.";
           status.className = "form-status error";
         }
+
       } finally {
         if (submit) {
           submit.disabled = false;
@@ -141,6 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
 
   // Back to top
   const topBtn = document.createElement("button");
