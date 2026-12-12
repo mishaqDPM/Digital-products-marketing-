@@ -252,10 +252,11 @@ document.querySelectorAll(".leadForm").forEach(form => {
           emailResponse.ok &&
           emailResult.success === true;
 
-        console.log("Form submitted:", data);
-console.log("Web3Forms HTTP Status:", emailResponse.status);
-console.log("Web3Forms Response:", emailResult);
+        console.log("FORM DATA:", data);
+console.log("WEB3 HTTP STATUS:", emailResponse.status);
+console.log("WEB3 RESPONSE:", emailResult);
 
+alert(JSON.stringify(emailResult));
 if (!emailSent) {
   console.error("Web3Forms Error:", emailResult);
 }
