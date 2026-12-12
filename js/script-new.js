@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Lead forms -> Cloudflare D1 + Web3Forms
-  const WEB3FORMS_ACCESS_KEY = "YOUR_NEW_WEB3FORMS_ACCESS_KEY";
+  const WEB3FORMS_ACCESS_KEY = "e1cb087c-1bf0-43d7-9d7c-81dbfe2e3ac5";
 
   document.querySelectorAll(".leadForm").forEach(form => {
     form.addEventListener("submit", async e => {
