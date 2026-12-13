@@ -222,7 +222,11 @@ document.querySelectorAll(".leadForm").forEach(form => {
           result.error || "Lead submission failed."
         );
       }
-
+// STEP 1.5: Track successful lead in Meta Pixel
+if (typeof window.fbq === "function") {
+  window.fbq("track", "Lead");
+  console.log("Meta Pixel Lead event fired.");
+}
       // STEP 2: Send email through Web3Forms
 
       let emailSent = false;
