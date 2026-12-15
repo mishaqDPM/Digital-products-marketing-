@@ -130,6 +130,22 @@ if (typeof window.fbq === "function") {
   window.fbq("track", "Lead");
   console.log("Meta Pixel Lead event fired.");
 }
+        
+// STEP 1.5: Track successful lead in Meta Pixel
+if (typeof window.fbq === "function") {
+  window.fbq("track", "Lead");
+  console.log("Meta Pixel Lead event fired.");
+}
+
+// STEP 1.6: Track successful lead in GA4 through GTM
+window.dataLayer = window.dataLayer || [];
+
+window.dataLayer.push({
+  event: "generate_lead"
+});
+
+console.log("GA4 generate_lead event pushed to GTM.");
+            
         // STEP 2: Send email through Web3Forms
         let emailSent = false;
 
