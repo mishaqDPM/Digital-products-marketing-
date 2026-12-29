@@ -243,7 +243,9 @@ if (typeof window.fbq === "function") {
             },
             body: JSON.stringify({
               access_key: WEB3FORMS_ACCESS_KEY,
-              subject: "New Lead Received - Digital Products Marketing",
+              subject: form.id === "freeAuditForm"
+  ? "New Free Audit Request - DPM"
+  : "New Lead Received - Digital Products Marketing",
               from_name: "Digital Products Marketing",
               ...data
             })
