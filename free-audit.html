@@ -120,10 +120,39 @@
         const response = await fetch('/api/contact', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'Submission failed. Please try again.');
+        // Track the successful lead after it has been saved in D1.
         if (typeof window.fbq === 'function') window.fbq('track','Lead');
         if (window.dataLayer) window.dataLayer.push({event:'generate_lead',form_name:'free_audit_form',audit_type:data.service});
-        auditStatus.textContent = 'Thank you! Your free audit request has been received. We’ll contact you using the details provided.';
-        auditStatus.style.color = '#8ee6b0';
+
+        // Send the same lead details to the existing Web3Forms email workflow.
+        // WEB3FORMS_ACCESS_KEY is expected to be defined in js/script.js.
+        let emailSent = false;
+        try {
+          if (typeof WEB3FORMS_ACCESS_KEY !== 'undefined' && WEB3FORMS_ACCESS_KEY) {
+            const emailResponse = await fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: {'Content-Type':'application/json','Accept':'application/json'},
+              body: JSON.stringify({
+                access_key: WEB3FORMS_ACCESS_KEY,
+                subject: 'New Free Audit Request - DPM',
+                from_name: 'Digital Products Marketing',
+                ...data
+              })
+            });
+            const emailResult = await emailResponse.json();
+            emailSent = emailResponse.ok && emailResult.success === true;
+            if (!emailSent) console.error('Web3Forms Free Audit Error:', emailResult);
+          } else {
+            console.error('Web3Forms access key was not found. Check js/script.js.');
+          }
+        } catch (emailError) {
+          console.error('Web3Forms Free Audit Notification Error:', emailError);
+        }
+
+        auditStatus.textContent = emailSent
+          ? 'Thank you! Your free audit request has been received and the email notification was sent.'
+          : 'Your request has been saved successfully. Email notification could not be confirmed; please check the Web3Forms setup.';
+        auditStatus.style.color = emailSent ? '#8ee6b0' : '#ffd18a';
         auditForm.reset();
       } catch (error) {
         auditStatus.textContent = 'We could not submit your request: ' + error.message + ' Please contact us on WhatsApp instead.';
